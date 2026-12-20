@@ -510,8 +510,9 @@ function normalizeSettings(s){
 
   const myName = typeof s.myName === 'string' ? s.myName.trim() : '';
   const myAvatar = typeof s.myAvatar === 'string' ? s.myAvatar : '';
+  const blockedByMe = !!s.blockedByMe;
+  const blockedByRole = !!s.blockedByRole;
 
-  // 时间设置：默认 1~16，下限 1，无上限
   let replyMin = Number(s.replyMin);
   let replyMax = Number(s.replyMax);
 
@@ -597,6 +598,8 @@ function normalizeSettings(s){
     beauty,
     myName,
     myAvatar,
+    blockedByMe,
+    blockedByRole,
     replyMin,
     replyMax,
     activeMin,
