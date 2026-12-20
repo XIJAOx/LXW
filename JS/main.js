@@ -229,7 +229,7 @@ function openApp(id){
   appView.classList.add('open', 'flip');
   setTimeout(() => appView.classList.remove('flip'), 220);
 
-  const closeBtn = '<button class="back-btn" id="backBtn">返回</button>';
+  const closeBtn = '<button class="back-btn" id="backBtn" aria-label="返回">〈</button>';
 
   if (id === 'chat'){
     appView.innerHTML = `
