@@ -151,7 +151,7 @@ body{
   opacity:.35;
 }
 
-/* ================= 密码页 ================= */
+/* ================= 密码页（整体垂直居中） ================= */
 .passcode{
   position:absolute;
   inset:0;
@@ -160,7 +160,8 @@ body{
   display:flex;
   flex-direction:column;
   align-items:center;
-  padding:calc(28px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  justify-content:center;
+  padding:calc(28px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
   opacity:0;
   pointer-events:none;
   transition:opacity .3s;
@@ -189,6 +190,7 @@ body{
   font-weight:500;
   color:#334155;
   flex-shrink:0;
+  margin-top:auto;
 }
 
 .dots{
@@ -214,6 +216,7 @@ body{
 
 .keypad{
   margin-top:clamp(28px, 5vh, 48px);
+  margin-bottom:auto;
   width:100%;
   display:grid;
   grid-template-columns:repeat(3, min(74px, 19vw));
