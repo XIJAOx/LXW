@@ -1,5 +1,4 @@
 /* ================= 信件 ================= */
-// 以后想改名字，改这里即可
 const LETTER_APP_TITLE = '信件';
 
 if (typeof ICONS !== 'undefined' && !ICONS.letter){
@@ -415,7 +414,11 @@ function openLettersPage(){
 
   appView.innerHTML = `
     <header class="app-bar">
-      <button class="back-btn" id="backBtn" aria-label="返回">〈</button>
+      <button class="back-btn" id="backBtn" aria-label="返回">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 5l-7 7 7 7"/>
+        </svg>
+      </button>
       <div class="app-bar-title">${esc(LETTER_APP_TITLE)}</div>
       <button class="bar-add-btn" id="addLetterBtn" aria-label="写信">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round">
@@ -539,7 +542,11 @@ function openLetterDetail(letterId){
 
   appView.innerHTML = `
     <header class="app-bar">
-      <button class="back-btn" id="backBtn" aria-label="返回">〈</button>
+      <button class="back-btn" id="backBtn" aria-label="返回">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 5l-7 7 7 7"/>
+        </svg>
+      </button>
       <div class="app-bar-title">${isOut ? '寄出的信' : '收到的信'}</div>
       <div style="width:66px"></div>
     </header>
