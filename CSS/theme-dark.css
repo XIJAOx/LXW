@@ -152,6 +152,7 @@
 .theme-dark .wx-nav-btn{ color:#f1f5f9; }
 .theme-dark .wx-nav-btn svg{ filter:invert(1); }
 .theme-dark .wx-time{ color:#64748b; }
+.theme-dark .wx-system-tip{ color:#64748b; }
 .theme-dark .wx-bubble.them{ background:#1e293b; color:#f1f5f9; }
 .theme-dark .wx-bubble.them::before{ border-right-color:#1e293b; }
 .theme-dark .wx-bubble.me{ background:#166534; color:#f0fdf4; }
@@ -159,6 +160,7 @@
 .theme-dark .wx-inputbar{ background:#0b1220; border-top-color:#1f2937; }
 .theme-dark .wx-input-wrap{ background:#111827; }
 .theme-dark .wx-input-wrap input{ color:#f1f5f9; }
+.theme-dark .wx-input-wrap input:disabled{ color:#64748b; }
 .theme-dark .wx-send-btn{ background:#1f2937; color:#64748b; }
 .theme-dark .wx-send-btn.active{ background:#07c160; color:#fff; }
 .theme-dark .wx-tool-btn{ color:#f1f5f9; }
