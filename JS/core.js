@@ -511,17 +511,18 @@ function normalizeSettings(s){
   const myName = typeof s.myName === 'string' ? s.myName.trim() : '';
   const myAvatar = typeof s.myAvatar === 'string' ? s.myAvatar : '';
 
+  // 时间设置：默认 1~16，下限 1，无上限
   let replyMin = Number(s.replyMin);
   let replyMax = Number(s.replyMax);
 
   if (!Number.isFinite(replyMin)) replyMin = 1;
-  if (!Number.isFinite(replyMax)) replyMax = 3;
+  if (!Number.isFinite(replyMax)) replyMax = 16;
 
   replyMin = Math.round(replyMin);
   replyMax = Math.round(replyMax);
 
-  replyMin = Math.min(60, Math.max(0, replyMin));
-  replyMax = Math.min(60, Math.max(0, replyMax));
+  replyMin = Math.max(1, replyMin);
+  replyMax = Math.max(1, replyMax);
 
   if (replyMin > replyMax){
     const t = replyMin;
@@ -533,13 +534,13 @@ function normalizeSettings(s){
   let activeMax = Number(s.activeMax);
 
   if (!Number.isFinite(activeMin)) activeMin = 1;
-  if (!Number.isFinite(activeMax)) activeMax = 3;
+  if (!Number.isFinite(activeMax)) activeMax = 16;
 
   activeMin = Math.round(activeMin);
   activeMax = Math.round(activeMax);
 
-  activeMin = Math.min(60, Math.max(0, activeMin));
-  activeMax = Math.min(60, Math.max(0, activeMax));
+  activeMin = Math.max(1, activeMin);
+  activeMax = Math.max(1, activeMax);
 
   if (activeMin > activeMax){
     const t = activeMin;
@@ -550,14 +551,14 @@ function normalizeSettings(s){
   let momentMin = Number(s.momentMin);
   let momentMax = Number(s.momentMax);
 
-  if (!Number.isFinite(momentMin)) momentMin = 0;
-  if (!Number.isFinite(momentMax)) momentMax = 0;
+  if (!Number.isFinite(momentMin)) momentMin = 1;
+  if (!Number.isFinite(momentMax)) momentMax = 16;
 
   momentMin = Math.round(momentMin);
   momentMax = Math.round(momentMax);
 
-  momentMin = Math.min(24, Math.max(0, momentMin));
-  momentMax = Math.min(24, Math.max(0, momentMax));
+  momentMin = Math.max(1, momentMin);
+  momentMax = Math.max(1, momentMax);
 
   if (momentMin > momentMax){
     const t = momentMin;
@@ -568,14 +569,14 @@ function normalizeSettings(s){
   let commentMin = Number(s.commentMin);
   let commentMax = Number(s.commentMax);
 
-  if (!Number.isFinite(commentMin)) commentMin = 0;
-  if (!Number.isFinite(commentMax)) commentMax = 0;
+  if (!Number.isFinite(commentMin)) commentMin = 1;
+  if (!Number.isFinite(commentMax)) commentMax = 16;
 
   commentMin = Math.round(commentMin);
   commentMax = Math.round(commentMax);
 
-  commentMin = Math.min(600, Math.max(0, commentMin));
-  commentMax = Math.min(600, Math.max(0, commentMax));
+  commentMin = Math.max(1, commentMin);
+  commentMax = Math.max(1, commentMax);
 
   if (commentMin > commentMax){
     const t = commentMin;
