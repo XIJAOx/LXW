@@ -266,14 +266,6 @@ function openApp(id){
       </header>
       <div class="app-body" id="appBody"></div>
     `;
-
-    const body = document.getElementById('appBody');
-    body.innerHTML = `
-      <div class="sq-section">字卡推荐（添加到「全部」互通）</div>
-      <div id="sqCardList"></div>
-    `;
-
-    renderCardList(document.getElementById('sqCardList'), 'square');
   }
 
   else if (id === 'cards'){
