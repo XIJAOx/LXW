@@ -363,7 +363,7 @@ function openMomentsPage(opts){
 
   appView.innerHTML = `
     <header class="app-bar">
-      <button class="back-btn" id="backBtn">返回</button>
+      <button class="back-btn" id="backBtn" aria-label="返回">〈</button>
       <div class="app-bar-title">朋友圈</div>
       <button class="bar-add-btn" id="addMomentBtn" aria-label="发朋友圈">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -475,6 +475,5 @@ function openMomentsPage(opts){
     });
   });
 
-  // 修复：无论是否 skipAutoRole，重渲染后都保证自动朋友圈定时器存活
   scheduleAutoRoleMoment();
 }
