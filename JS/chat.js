@@ -541,12 +541,12 @@ function openRoleSettings(contact){
             <div class="cs-reply-row">
               <div class="cs-reply-field">
                 <span class="cs-reply-label">最短</span>
-                <input class="cs-number-input" id="csReplyMin" type="number" inputmode="numeric" min="0" max="60" step="1" value="${settings.replyMin}" />
+                <input class="cs-number-input" id="csReplyMin" type="number" inputmode="numeric" min="1" step="1" value="${settings.replyMin}" />
                 <span class="cs-reply-unit">秒</span>
               </div>
               <div class="cs-reply-field">
                 <span class="cs-reply-label">最长</span>
-                <input class="cs-number-input" id="csReplyMax" type="number" inputmode="numeric" min="0" max="60" step="1" value="${settings.replyMax}" />
+                <input class="cs-number-input" id="csReplyMax" type="number" inputmode="numeric" min="1" step="1" value="${settings.replyMax}" />
                 <span class="cs-reply-unit">秒</span>
               </div>
             </div>
@@ -562,12 +562,12 @@ function openRoleSettings(contact){
             <div class="cs-reply-row">
               <div class="cs-reply-field">
                 <span class="cs-reply-label">最短</span>
-                <input class="cs-number-input" id="csActiveMin" type="number" inputmode="numeric" min="0" max="60" step="1" value="${settings.activeMin}" />
+                <input class="cs-number-input" id="csActiveMin" type="number" inputmode="numeric" min="1" step="1" value="${settings.activeMin}" />
                 <span class="cs-reply-unit">分钟</span>
               </div>
               <div class="cs-reply-field">
                 <span class="cs-reply-label">最长</span>
-                <input class="cs-number-input" id="csActiveMax" type="number" inputmode="numeric" min="0" max="60" step="1" value="${settings.activeMax}" />
+                <input class="cs-number-input" id="csActiveMax" type="number" inputmode="numeric" min="1" step="1" value="${settings.activeMax}" />
                 <span class="cs-reply-unit">分钟</span>
               </div>
             </div>
@@ -583,12 +583,12 @@ function openRoleSettings(contact){
             <div class="cs-reply-row">
               <div class="cs-reply-field">
                 <span class="cs-reply-label">最短</span>
-                <input class="cs-number-input" id="csMomentMin" type="number" inputmode="numeric" min="0" max="24" step="1" value="${settings.momentMin}" />
+                <input class="cs-number-input" id="csMomentMin" type="number" inputmode="numeric" min="1" step="1" value="${settings.momentMin}" />
                 <span class="cs-reply-unit">小时</span>
               </div>
               <div class="cs-reply-field">
                 <span class="cs-reply-label">最长</span>
-                <input class="cs-number-input" id="csMomentMax" type="number" inputmode="numeric" min="0" max="24" step="1" value="${settings.momentMax}" />
+                <input class="cs-number-input" id="csMomentMax" type="number" inputmode="numeric" min="1" step="1" value="${settings.momentMax}" />
                 <span class="cs-reply-unit">小时</span>
               </div>
             </div>
@@ -604,12 +604,12 @@ function openRoleSettings(contact){
             <div class="cs-reply-row">
               <div class="cs-reply-field">
                 <span class="cs-reply-label">最短</span>
-                <input class="cs-number-input" id="csCommentMin" type="number" inputmode="numeric" min="0" max="600" step="1" value="${settings.commentMin}" />
+                <input class="cs-number-input" id="csCommentMin" type="number" inputmode="numeric" min="1" step="1" value="${settings.commentMin}" />
                 <span class="cs-reply-unit">分钟</span>
               </div>
               <div class="cs-reply-field">
                 <span class="cs-reply-label">最长</span>
-                <input class="cs-number-input" id="csCommentMax" type="number" inputmode="numeric" min="0" max="600" step="1" value="${settings.commentMax}" />
+                <input class="cs-number-input" id="csCommentMax" type="number" inputmode="numeric" min="1" step="1" value="${settings.commentMax}" />
                 <span class="cs-reply-unit">分钟</span>
               </div>
             </div>
@@ -641,8 +641,8 @@ function openRoleSettings(contact){
 
     min = Math.round(min);
     max = Math.round(max);
-    min = Math.min(60, Math.max(0, min));
-    max = Math.min(60, Math.max(0, max));
+    min = Math.max(1, min);
+    max = Math.max(1, max);
 
     if (min > max){
       const t = min;
@@ -676,8 +676,8 @@ function openRoleSettings(contact){
 
     min = Math.round(min);
     max = Math.round(max);
-    min = Math.min(60, Math.max(0, min));
-    max = Math.min(60, Math.max(0, max));
+    min = Math.max(1, min);
+    max = Math.max(1, max);
 
     if (min > max){
       const t = min;
@@ -711,8 +711,8 @@ function openRoleSettings(contact){
 
     min = Math.round(min);
     max = Math.round(max);
-    min = Math.min(24, Math.max(0, min));
-    max = Math.min(24, Math.max(0, max));
+    min = Math.max(1, min);
+    max = Math.max(1, max);
 
     if (min > max){
       const t = min;
@@ -746,8 +746,8 @@ function openRoleSettings(contact){
 
     min = Math.round(min);
     max = Math.round(max);
-    min = Math.min(600, Math.max(0, min));
-    max = Math.min(600, Math.max(0, max));
+    min = Math.max(1, min);
+    max = Math.max(1, max);
 
     if (min > max){
       const t = min;
