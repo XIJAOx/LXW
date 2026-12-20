@@ -230,7 +230,11 @@ function openApp(id){
   appView.classList.add('open', 'flip');
   setTimeout(() => appView.classList.remove('flip'), 220);
 
-  const closeBtn = '<button class="back-btn" id="backBtn" aria-label="返回">〈</button>';
+  const closeBtn = `<button class="back-btn" id="backBtn" aria-label="返回">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 5l-7 7 7 7"/>
+    </svg>
+  </button>`;
 
   if (id === 'chat'){
     appView.innerHTML = `
