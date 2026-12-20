@@ -176,6 +176,15 @@
   margin:2px 0 -4px;
 }
 
+.wx-system-tip{
+  align-self:center;
+  text-align:center;
+  font-size:11px;
+  color:#8f969f;
+  line-height:1.5;
+  padding:0 12px;
+}
+
 .wx-msg-row{
   display:flex;
   align-items:flex-start;
@@ -254,6 +263,22 @@
   border-right:0;
 }
 
+.wx-reject-icon{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#fa5151;
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  align-self:center;
+  line-height:1;
+}
+
 .wx-read{
   font-size:10px;
   color:#8f969f;
@@ -318,6 +343,10 @@
   color:#111827;
   user-select:text;
   -webkit-user-select:text;
+}
+
+.wx-input-wrap input:disabled{
+  color:#94a3b8;
 }
 
 .wx-send-btn{
