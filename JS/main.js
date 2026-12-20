@@ -3,6 +3,7 @@ const APPS = [
   { id:'square',   name:'广场',   icon:ICONS.square,   bg:'linear-gradient(135deg,#ffd36e,#f59e0b)', dock:false },
   { id:'music',    name:'音乐',   icon:ICONS.music,    bg:'linear-gradient(135deg,#ff8a8a,#ef4444)', dock:false },
   { id:'moments',  name:'朋友圈', icon:ICONS.moments,  bg:'linear-gradient(135deg,#6ee7a8,#22c55e)', dock:false },
+  { id:'letters',  name:LETTER_APP_TITLE, icon:ICONS.letter, bg:'linear-gradient(135deg,#93c5fd,#3b82f6)', dock:false },
   { id:'chat',     name:'聊天',   icon:ICONS.chat,     bg:'linear-gradient(135deg,#4ade80,#16a34a)', dock:true },
   { id:'cards',    name:'字卡',   icon:ICONS.cards,    bg:'linear-gradient(135deg,#f9a8d4,#db2777)', dock:true },
   { id:'settings', name:'设置',   icon:ICONS.settings, bg:'linear-gradient(135deg,#cbd5e1,#64748b)', dock:true },
@@ -286,6 +287,11 @@ function openApp(id){
 
   else if (id === 'moments'){
     openMomentsPage();
+    return;
+  }
+
+  else if (id === 'letters'){
+    openLettersPage();
     return;
   }
 
