@@ -456,9 +456,11 @@ body{
   border:none;
   background:none;
   color:var(--blue);
-  font-size:15px;
+  font-size:22px;
+  line-height:1;
+  font-weight:400;
   cursor:pointer;
-  padding:6px 0;
+  padding:4px 0;
   font-family:inherit;
   min-width:66px;
   text-align:left;
