@@ -1,5 +1,6 @@
 /* ================= 主动消息定时器 ================= */
 let activeMsgTimer = null;
+const ROLE_RANDOM_BLOCK_RATE = 0.05;
 
 function clearActiveMsgTimer(){
   if (activeMsgTimer){
@@ -82,6 +83,12 @@ function sendTestNotification(){
   }
 
   const c = contacts[0];
+  const cs = normalizeSettings(c.settings);
+  if (cs.blockedByMe){
+    toast('你已拉黑该角色，无法接收通知');
+    return;
+  }
+
   const text = '这是一条测试消息';
   const now = Date.now();
 
@@ -309,6 +316,11 @@ function openConversation(contact){
   const inputEl = document.getElementById('wxInput');
   const sendBtn = document.getElementById('wxSendBtn');
 
+  if (settings.blockedByMe){
+    inputEl.disabled = true;
+    inputEl.placeholder = '你已将对方拉黑，无法发送消息';
+  }
+
   function scrollBottom(){
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
@@ -364,7 +376,7 @@ function openConversation(contact){
     });
   }
 
-  function appendMsg(text, who, time){
+  function appendMsg(text, who, time, rejected){
     const empty = messagesEl.querySelector('.wx-empty');
     if (empty) empty.remove();
 
@@ -392,7 +404,7 @@ function openConversation(contact){
       content.className = 'wx-msg-content';
       content.appendChild(bubble);
 
-      if (settings.readReceipt){
+      if (settings.readReceipt && !rejected){
         const read = document.createElement('div');
         read.className = 'wx-read';
         read.textContent = '已读';
@@ -400,6 +412,14 @@ function openConversation(contact){
       }
 
       row.appendChild(content);
+
+      if (rejected){
+        const rejectIcon = document.createElement('span');
+        rejectIcon.className = 'wx-reject-icon';
+        rejectIcon.textContent = '!';
+        row.appendChild(rejectIcon);
+      }
+
       row.appendChild(avatar);
     } else {
       row.appendChild(avatar);
@@ -407,12 +427,20 @@ function openConversation(contact){
     }
 
     messagesEl.appendChild(row);
+
+    if (who === 'me' && rejected){
+      const tip = document.createElement('div');
+      tip.className = 'wx-system-tip';
+      tip.textContent = '消息已发出，但被对方拒收了。';
+      messagesEl.appendChild(tip);
+    }
+
     refreshMessageAvatars();
     scrollBottom();
   }
 
   if (history.length){
-    history.forEach(m => appendMsg(m.text, m.who, m.time));
+    history.forEach(m => appendMsg(m.text, m.who, m.time, !!m.rejected));
   } else {
     renderEmptyIfNeeded();
   }
@@ -420,6 +448,8 @@ function openConversation(contact){
   function scheduleActiveMsg(){
     clearActiveMsgTimer();
 
+    const cur = normalizeSettings(fresh.settings);
+    if (cur.blockedByRole || cur.blockedByMe) return;
     if (!settings || settings.activeMax <= 0) return;
 
     const min = settings.activeMin;
@@ -433,6 +463,9 @@ function openConversation(contact){
     activeMsgTimer = setTimeout(() => {
       if (!messagesEl.isConnected) return;
 
+      const nowSettings = normalizeSettings(fresh.settings);
+      if (nowSettings.blockedByRole || nowSettings.blockedByMe) return;
+
       const text = getCharacterReply(fresh);
       const now = Date.now();
       history.push({ who:'them', text, time: now });
@@ -444,16 +477,52 @@ function openConversation(contact){
 
   function updateSendState(){
     if (!sendBtn) return;
+    if (settings.blockedByMe){
+      sendBtn.disabled = true;
+      sendBtn.classList.remove('active');
+      return;
+    }
     const has = inputEl.value.trim().length > 0;
     sendBtn.disabled = !has;
     sendBtn.classList.toggle('active', has);
   }
 
   function send(){
+    if (settings.blockedByMe){
+      toast('你已将对方拉黑，无法发送消息');
+      return;
+    }
+
     const text = inputEl.value.trim();
     if (!text) return;
 
     const now = Date.now();
+
+    if (settings.blockedByRole){
+      history.push({ who:'me', text, time: now, rejected: true });
+      appendMsg(text, 'me', now, true);
+      inputEl.value = '';
+      updateSendState();
+      inputEl.focus();
+      clearActiveMsgTimer();
+      return;
+    }
+
+    if (history.length >= 2 && Math.random() < ROLE_RANDOM_BLOCK_RATE){
+      fresh.settings = normalizeSettings(fresh.settings);
+      fresh.settings.blockedByRole = true;
+      settings.blockedByRole = true;
+      saveContacts();
+
+      history.push({ who:'me', text, time: now, rejected: true });
+      appendMsg(text, 'me', now, true);
+      inputEl.value = '';
+      updateSendState();
+      clearActiveMsgTimer();
+      toast('对方已将你拉黑');
+      return;
+    }
+
     history.push({ who:'me', text, time: now });
     appendMsg(text, 'me', now);
     inputEl.value = '';
@@ -467,6 +536,9 @@ function openConversation(contact){
     const delay = Math.round(minMs + Math.random() * (maxMs - minMs));
 
     setTimeout(() => {
+      const cur = normalizeSettings(fresh.settings);
+      if (cur.blockedByRole || cur.blockedByMe) return;
+
       const r = getCharacterReply(fresh);
       const rt = Date.now();
       history.push({ who:'them', text:r, time: rt });
@@ -943,6 +1015,27 @@ function openChatSettings(contact){
           </div>
         </div>
 
+        <div class="cs-card">
+          <div class="cs-row">
+            <div>
+              <div class="cs-label">拉黑对方</div>
+              <div class="cs-sub">开启后你将无法给TA发送消息</div>
+            </div>
+            <label class="cs-switch">
+              <input type="checkbox" id="csBlockMe" ${settings.blockedByMe ? 'checked' : ''} />
+              <span class="cs-slider"></span>
+            </label>
+          </div>
+
+          <div class="cs-row" id="csBlockByRoleRow" style="${settings.blockedByRole ? '' : 'display:none'}">
+            <div>
+              <div class="cs-label">对方已将你拉黑</div>
+              <div class="cs-sub">你发送的消息会被拒收</div>
+            </div>
+            <button class="mini-btn" id="csUnblockByRole" type="button">解除拉黑</button>
+          </div>
+        </div>
+
         <button class="cs-btn cs-btn-danger" id="csClear">清空聊天记录</button>
         <div style="height:12px"></div>
         <button class="cs-btn cs-btn-danger" id="csDeleteRole">删除</button>
@@ -966,6 +1059,10 @@ function openChatSettings(contact){
   const fontRange = document.getElementById('csFontRange');
   const fontVal = document.getElementById('csFontVal');
   const sendModeSeg = document.getElementById('csSendMode');
+
+  const blockMeInput = document.getElementById('csBlockMe');
+  const blockByRoleRow = document.getElementById('csBlockByRoleRow');
+  const unblockByRoleBtn = document.getElementById('csUnblockByRole');
 
   function syncAvatarPreview(){
     fresh.settings = normalizeSettings(fresh.settings);
@@ -1129,6 +1226,30 @@ function openChatSettings(contact){
 
     toast(readInput.checked ? '已开启已读回执' : '已关闭已读回执');
   });
+
+  blockMeInput.addEventListener('change', () => {
+    fresh.settings = normalizeSettings(fresh.settings);
+    const old = fresh.settings.blockedByMe;
+    fresh.settings.blockedByMe = blockMeInput.checked;
+
+    if (!saveContacts()){
+      fresh.settings.blockedByMe = old;
+      blockMeInput.checked = old;
+      return;
+    }
+
+    toast(blockMeInput.checked ? '已拉黑对方' : '已解除拉黑');
+  });
+
+  if (unblockByRoleBtn){
+    unblockByRoleBtn.addEventListener('click', () => {
+      fresh.settings = normalizeSettings(fresh.settings);
+      fresh.settings.blockedByRole = false;
+      saveContacts();
+      blockByRoleRow.style.display = 'none';
+      toast('已解除对方拉黑');
+    });
+  }
 
   function applyAll(){
     fresh.settings = normalizeSettings(fresh.settings);
