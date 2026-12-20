@@ -54,7 +54,6 @@ body{
   background:var(--bg);
 }
 
-/* 手机或 PWA 独立模式：撑满整个屏幕 */
 @media (max-width:520px), (hover:none) and (pointer:coarse), (display-mode:standalone), (display-mode:fullscreen){
   body{
     background:var(--bg);
@@ -455,15 +454,20 @@ body{
 .back-btn{
   border:none;
   background:none;
-  color:var(--blue);
-  font-size:22px;
-  line-height:1;
-  font-weight:400;
+  color:var(--text);
   cursor:pointer;
   padding:4px 0;
   font-family:inherit;
   min-width:66px;
-  text-align:left;
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+}
+
+.back-btn svg{
+  width:24px;
+  height:24px;
+  display:block;
 }
 
 .bar-add-btn{
