@@ -363,7 +363,11 @@ function openMomentsPage(opts){
 
   appView.innerHTML = `
     <header class="app-bar">
-      <button class="back-btn" id="backBtn" aria-label="返回">〈</button>
+      <button class="back-btn" id="backBtn" aria-label="返回">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 5l-7 7 7 7"/>
+        </svg>
+      </button>
       <div class="app-bar-title">朋友圈</div>
       <button class="bar-add-btn" id="addMomentBtn" aria-label="发朋友圈">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
