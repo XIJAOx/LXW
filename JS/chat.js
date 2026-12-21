@@ -316,9 +316,9 @@ function openConversation(contact){
   const inputEl = document.getElementById('wxInput');
   const sendBtn = document.getElementById('wxSendBtn');
 
-  if (settings.blockedByMe){
+  if (settings.blockedByRole){
     inputEl.disabled = true;
-    inputEl.placeholder = '你已将对方拉黑，无法发送消息';
+    inputEl.placeholder = '对方已将你拉黑，无法发送消息';
   }
 
   function scrollBottom(){
@@ -449,7 +449,8 @@ function openConversation(contact){
     clearActiveMsgTimer();
 
     const cur = normalizeSettings(fresh.settings);
-    if (cur.blockedByRole || cur.blockedByMe) return;
+    // 只有用户拉黑角色时，角色不能主动发消息
+    if (cur.blockedByMe) return;
     if (!settings || settings.activeMax <= 0) return;
 
     const min = settings.activeMin;
@@ -464,7 +465,8 @@ function openConversation(contact){
       if (!messagesEl.isConnected) return;
 
       const nowSettings = normalizeSettings(fresh.settings);
-      if (nowSettings.blockedByRole || nowSettings.blockedByMe) return;
+      // 用户拉黑角色后不再主动发消息；角色拉黑用户时角色仍可发消息
+      if (nowSettings.blockedByMe) return;
 
       const text = getCharacterReply(fresh);
       const now = Date.now();
@@ -476,20 +478,33 @@ function openConversation(contact){
   }
 
   function updateSendState(){
-    if (!sendBtn) return;
-    if (settings.blockedByMe){
-      sendBtn.disabled = true;
-      sendBtn.classList.remove('active');
+    const cur = normalizeSettings(fresh.settings);
+
+    if (cur.blockedByRole){
+      inputEl.disabled = true;
+      inputEl.placeholder = '对方已将你拉黑，无法发送消息';
+      if (sendBtn){
+        sendBtn.disabled = true;
+        sendBtn.classList.remove('active');
+      }
       return;
     }
+
+    inputEl.disabled = false;
+    if (inputEl.placeholder === '对方已将你拉黑，无法发送消息'){
+      inputEl.placeholder = '';
+    }
+
+    if (!sendBtn) return;
     const has = inputEl.value.trim().length > 0;
     sendBtn.disabled = !has;
     sendBtn.classList.toggle('active', has);
   }
 
   function send(){
-    if (settings.blockedByMe){
-      toast('你已将对方拉黑，无法发送消息');
+    const curBefore = normalizeSettings(fresh.settings);
+    if (curBefore.blockedByRole){
+      toast('对方已将你拉黑，无法发送消息');
       return;
     }
 
@@ -498,16 +513,7 @@ function openConversation(contact){
 
     const now = Date.now();
 
-    if (settings.blockedByRole){
-      history.push({ who:'me', text, time: now, rejected: true });
-      appendMsg(text, 'me', now, true);
-      inputEl.value = '';
-      updateSendState();
-      inputEl.focus();
-      clearActiveMsgTimer();
-      return;
-    }
-
+    // 随机触发：角色拉黑用户
     if (history.length >= 2 && Math.random() < ROLE_RANDOM_BLOCK_RATE){
       fresh.settings = normalizeSettings(fresh.settings);
       fresh.settings.blockedByRole = true;
@@ -518,7 +524,7 @@ function openConversation(contact){
       appendMsg(text, 'me', now, true);
       inputEl.value = '';
       updateSendState();
-      clearActiveMsgTimer();
+      scheduleActiveMsg();
       toast('对方已将你拉黑');
       return;
     }
@@ -537,7 +543,8 @@ function openConversation(contact){
 
     setTimeout(() => {
       const cur = normalizeSettings(fresh.settings);
-      if (cur.blockedByRole || cur.blockedByMe) return;
+      // 用户拉黑角色：角色不回复
+      if (cur.blockedByMe) return;
 
       const r = getCharacterReply(fresh);
       const rt = Date.now();
@@ -1019,7 +1026,7 @@ function openChatSettings(contact){
           <div class="cs-row">
             <div>
               <div class="cs-label">拉黑对方</div>
-              <div class="cs-sub">开启后你将无法给TA发送消息</div>
+              <div class="cs-sub">开启后对方无法给你发送消息</div>
             </div>
             <label class="cs-switch">
               <input type="checkbox" id="csBlockMe" ${settings.blockedByMe ? 'checked' : ''} />
@@ -1030,7 +1037,7 @@ function openChatSettings(contact){
           <div class="cs-row" id="csBlockByRoleRow" style="${settings.blockedByRole ? '' : 'display:none'}">
             <div>
               <div class="cs-label">对方已将你拉黑</div>
-              <div class="cs-sub">你发送的消息会被拒收</div>
+              <div class="cs-sub">你暂时无法给TA发送消息</div>
             </div>
             <button class="mini-btn" id="csUnblockByRole" type="button">解除拉黑</button>
           </div>
@@ -1238,7 +1245,7 @@ function openChatSettings(contact){
       return;
     }
 
-    toast(blockMeInput.checked ? '已拉黑对方' : '已解除拉黑');
+    toast(blockMeInput.checked ? '已拉黑对方，对方无法给你发消息' : '已解除拉黑');
   });
 
   if (unblockByRoleBtn){
