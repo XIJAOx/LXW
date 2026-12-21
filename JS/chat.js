@@ -1,6 +1,7 @@
 /* ================= 主动消息定时器 ================= */
 let activeMsgTimer = null;
 const ROLE_RANDOM_BLOCK_RATE = 0.05;
+const ROLE_RANDOM_UNBLOCK_RATE = 0.05;
 
 function clearActiveMsgTimer(){
   if (activeMsgTimer){
@@ -371,6 +372,14 @@ function openConversation(contact){
     });
   }
 
+  function appendSystemTip(text){
+    const tip = document.createElement('div');
+    tip.className = 'wx-system-tip';
+    tip.textContent = text;
+    messagesEl.appendChild(tip);
+    scrollBottom();
+  }
+
   function appendMsg(text, who, time, rejected){
     const empty = messagesEl.querySelector('.wx-empty');
     if (empty) empty.remove();
@@ -424,10 +433,7 @@ function openConversation(contact){
     messagesEl.appendChild(row);
 
     if (who === 'me' && rejected){
-      const tip = document.createElement('div');
-      tip.className = 'wx-system-tip';
-      tip.textContent = '消息已发出，但被对方拒收了。';
-      messagesEl.appendChild(tip);
+      appendSystemTip('消息已发出，但被对方拒收了。');
     }
 
     refreshMessageAvatars();
@@ -444,7 +450,6 @@ function openConversation(contact){
     clearActiveMsgTimer();
 
     const cur = normalizeSettings(fresh.settings);
-    // 用户拉黑角色时，角色不主动发消息；角色拉黑用户时，角色仍可主动发消息
     if (cur.blockedByMe) return;
     if (!settings || settings.activeMax <= 0) return;
 
@@ -484,7 +489,7 @@ function openConversation(contact){
 
     const now = Date.now();
 
-    // 角色已拉黑用户：允许输入和发送，但显示感叹号与拒收提示，角色不回复
+    // 角色已拉黑用户：消息被拒收，同时有 5% 概率由角色自动解除
     if (settings.blockedByRole){
       history.push({ who:'me', text, time: now, rejected: true });
       appendMsg(text, 'me', now, true);
@@ -492,6 +497,21 @@ function openConversation(contact){
       updateSendState();
       inputEl.focus();
       scheduleActiveMsg();
+
+      if (Math.random() < ROLE_RANDOM_UNBLOCK_RATE){
+        fresh.settings = normalizeSettings(fresh.settings);
+        fresh.settings.blockedByRole = false;
+        settings.blockedByRole = false;
+        saveContacts();
+
+        appendSystemTip('对方已将你移出黑名单。');
+        toast('对方已解除拉黑');
+
+        const r = getCharacterReply(fresh);
+        const rt = Date.now();
+        history.push({ who:'them', text:r, time: rt });
+        appendMsg(r, 'them', rt);
+      }
       return;
     }
 
@@ -1020,9 +1040,8 @@ function openChatSettings(contact){
           <div class="cs-row" id="csBlockByRoleRow" style="${settings.blockedByRole ? '' : 'display:none'}">
             <div>
               <div class="cs-label">对方已将你拉黑</div>
-              <div class="cs-sub">你发送的消息会被拒收</div>
+              <div class="cs-sub">你发送的消息会被拒收，需等对方解除</div>
             </div>
-            <button class="mini-btn" id="csUnblockByRole" type="button">解除拉黑</button>
           </div>
         </div>
 
@@ -1052,7 +1071,6 @@ function openChatSettings(contact){
 
   const blockMeInput = document.getElementById('csBlockMe');
   const blockByRoleRow = document.getElementById('csBlockByRoleRow');
-  const unblockByRoleBtn = document.getElementById('csUnblockByRole');
 
   function syncAvatarPreview(){
     fresh.settings = normalizeSettings(fresh.settings);
@@ -1230,16 +1248,6 @@ function openChatSettings(contact){
 
     toast(blockMeInput.checked ? '已拉黑对方，对方无法给你发消息' : '已解除拉黑');
   });
-
-  if (unblockByRoleBtn){
-    unblockByRoleBtn.addEventListener('click', () => {
-      fresh.settings = normalizeSettings(fresh.settings);
-      fresh.settings.blockedByRole = false;
-      saveContacts();
-      blockByRoleRow.style.display = 'none';
-      toast('已解除对方拉黑');
-    });
-  }
 
   function applyAll(){
     fresh.settings = normalizeSettings(fresh.settings);
