@@ -104,7 +104,6 @@ function parseMusicInput(raw){
 
   const url = extractUrlFromText(text);
 
-  // 网易云歌曲
   const songMatch = url.match(/music\.163\.com\/(?:#\/)?(?:m\/)?song\?(?:[^#]*&)?id=(\d+)/i);
   if (songMatch){
     const id = songMatch[1];
@@ -119,7 +118,6 @@ function parseMusicInput(raw){
     };
   }
 
-  // 网易云歌单
   const plMatch = url.match(/music\.163\.com\/(?:#\/)?(?:m\/)?playlist\?(?:[^#]*&)?id=(\d+)/i);
   if (plMatch){
     const id = plMatch[1];
@@ -134,7 +132,6 @@ function parseMusicInput(raw){
     };
   }
 
-  // 直链音频
   if (/\.(mp3|m4a|ogg|wav|aac|flac)(\?.*)?$/i.test(url)){
     let name = url.split('/').pop().split('?')[0];
     try{ name = decodeURIComponent(name); }catch(e){}
@@ -148,7 +145,6 @@ function parseMusicInput(raw){
     };
   }
 
-  // 其他 http 链接
   if (/^https?:\/\//i.test(url)){
     return {
       id: genMusicId(),
@@ -449,6 +445,138 @@ function openAddMusicSheet(){
   });
 }
 
+/* ================= 从歌单加载 ================= */
+function parsePlaylistId(input){
+  const text = String(input || '').trim();
+  if (!text) return '';
+  if (/^\d+$/.test(text)) return text;
+
+  const m = text.match(/playlist\?(?:[^#]*&)?id=(\d+)/i)
+    || text.match(/playlist\/(\d+)/i);
+  return m ? m[1] : '';
+}
+
+function trackFromMeting(item){
+  const url = item.url || '';
+  let neteaseId = '';
+  const m = url.match(/id=(\d+)/) || String(item.id || '').match(/(\d+)/);
+  if (m) neteaseId = m[1];
+
+  return {
+    id: genMusicId(),
+    title: item.name || item.title || '未知歌曲',
+    artist: item.artist || item.author || '未知歌手',
+    url: url || (neteaseId ? `https://music.163.com/song/media/outer/url?id=${neteaseId}.mp3` : ''),
+    originalUrl: url,
+    type: 'audio',
+    neteaseId
+  };
+}
+
+function trackFromNetease(track){
+  const id = String(track.id || '');
+  const artists = (track.artists || track.ar || []).map(a => a.name).filter(Boolean).join(' / ');
+
+  return {
+    id: genMusicId(),
+    title: track.name || '未知歌曲',
+    artist: artists || '未知歌手',
+    url: `https://music.163.com/song/media/outer/url?id=${id}.mp3`,
+    originalUrl: `https://music.163.com/song?id=${id}`,
+    type: 'audio',
+    neteaseId: id
+  };
+}
+
+async function fetchPlaylistByMeting(playlistId){
+  const urls = [
+    `https://api.i-meto.com/meting/api?server=netease&type=playlist&id=${playlistId}`,
+    `https://api.injahow.cn/meting/?type=playlist&id=${playlistId}`
+  ];
+
+  for (const u of urls){
+    try{
+      const res = await fetch(u);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) return data;
+    }catch(e){}
+  }
+  return null;
+}
+
+async function fetchPlaylistByNeteaseApi(playlistId){
+  const urls = [
+    `https://music.163.com/api/playlist/detail?id=${playlistId}`,
+    `https://music.163.com/api/v6/playlist/detail?id=${playlistId}&n=1000`
+  ];
+
+  for (const u of urls){
+    try{
+      const res = await fetch(u);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const tracks =
+        (data.result && data.result.tracks) ||
+        (data.playlist && data.playlist.tracks) ||
+        [];
+      if (Array.isArray(tracks) && tracks.length) return tracks;
+    }catch(e){}
+  }
+  return null;
+}
+
+function isMusicTrackExists(track){
+  return musicState.tracks.some(t => {
+    if (track.neteaseId && t.neteaseId === track.neteaseId) return true;
+    if (track.url && t.url === track.url) return true;
+    return false;
+  });
+}
+
+async function loadPlaylistTracks(input){
+  const playlistId = parsePlaylistId(input);
+  if (!playlistId){
+    throw new Error('未识别到歌单 ID，请粘贴网易云歌单链接或纯数字歌单 ID');
+  }
+
+  let tracks = null;
+
+  const meting = await fetchPlaylistByMeting(playlistId);
+  if (meting && meting.length){
+    tracks = meting.map(trackFromMeting).filter(t => t.url);
+  }
+
+  if (!tracks || !tracks.length){
+    const netease = await fetchPlaylistByNeteaseApi(playlistId);
+    if (netease && netease.length){
+      tracks = netease.map(trackFromNetease).filter(t => t.url);
+    }
+  }
+
+  if (!tracks || !tracks.length){
+    throw new Error('加载歌单失败：可能是私密歌单、接口限制或网络问题');
+  }
+
+  let added = 0;
+  let skipped = 0;
+
+  tracks.forEach(t => {
+    if (isMusicTrackExists(t)){
+      skipped++;
+      return;
+    }
+    musicState.tracks.push(t);
+    added++;
+  });
+
+  if (added && !saveMusicState()){
+    throw new Error('保存失败：本地存储不足');
+  }
+
+  return { added, skipped, total: tracks.length };
+}
+
 /* ================= 音乐页面 ================= */
 function openMusicPage(){
   appView.innerHTML = `
@@ -481,6 +609,15 @@ function openMusicPage(){
         <div class="music-login-status ${musicState.musicU ? 'on' : ''}" id="musicUStatus">
           ${musicState.musicU ? '已保存 music_u（本地登录）' : '未登录'}
         </div>
+
+        <div class="music-card-sub" style="margin-top:12px">
+          从歌单加载歌曲（粘贴网易云歌单链接或歌单 ID，仅支持公开歌单）
+        </div>
+        <div class="music-login-row">
+          <input type="text" id="musicPlaylistInput" placeholder="歌单链接 / 歌单 ID" />
+          <button type="button" id="musicPlaylistLoadBtn">加载歌单</button>
+        </div>
+        <div class="music-login-status" id="musicPlaylistStatus">未加载</div>
       </div>
 
       <div class="music-card music-player-card" id="musicPlayerArea"></div>
@@ -520,6 +657,37 @@ function openMusicPage(){
     st.textContent = v ? '已保存 music_u（本地登录）' : '未登录';
     st.classList.toggle('on', !!v);
     toast(v ? 'music_u 已保存' : '已清除 music_u');
+  });
+
+  const plBtn = document.getElementById('musicPlaylistLoadBtn');
+  plBtn.addEventListener('click', async () => {
+    const input = document.getElementById('musicPlaylistInput').value.trim();
+    const statusEl = document.getElementById('musicPlaylistStatus');
+
+    if (!input){
+      toast('请输入歌单链接或歌单 ID');
+      return;
+    }
+
+    plBtn.disabled = true;
+    plBtn.textContent = '加载中...';
+    statusEl.textContent = '正在加载歌单...';
+    statusEl.classList.remove('on');
+
+    try{
+      const res = await loadPlaylistTracks(input);
+      statusEl.textContent = `已加载 ${res.added} 首${res.skipped ? `，跳过 ${res.skipped} 首已存在` : ''}`;
+      statusEl.classList.add('on');
+      toast(`歌单加载完成，新增 ${res.added} 首`);
+      updateMusicListUI();
+      renderMusicPlayerArea();
+    }catch(err){
+      statusEl.textContent = err.message || '加载失败';
+      toast(err.message || '加载失败');
+    }finally{
+      plBtn.disabled = false;
+      plBtn.textContent = '加载歌单';
+    }
   });
 
   renderMusicPlayerArea();
