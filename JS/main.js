@@ -292,35 +292,8 @@ function openApp(id){
   }
 
   else if (id === 'music'){
-    appView.innerHTML = `
-      <header class="app-bar">
-        ${closeBtn}
-        <div class="app-bar-title">音乐</div>
-        <div style="width:66px"></div>
-      </header>
-      <div class="app-body" id="appBody"></div>
-    `;
-
-    const body = document.getElementById('appBody');
-    body.innerHTML = `
-      <div class="music-login">
-        <div class="ml-title">音乐账号</div>
-        <div class="ml-sub">原型演示，不需要真正登录</div>
-        <input type="text" placeholder="手机号 / 邮箱" />
-        <input type="password" placeholder="密码" />
-        <button type="button">登录</button>
-      </div>
-      <div class="music-together">
-        <div class="mt-title">一起听</div>
-        <div class="mt-role">
-          <div class="avatar"><img src="${DEFAULT_AVATAR}" alt=""></div>
-          <div>
-            <div class="mt-name">角色</div>
-            <div class="mt-hint">邀请对方一起听歌（原型演示）</div>
-          </div>
-        </div>
-      </div>
-    `;
+    openMusicPage();
+    return;
   }
 
   else if (id === 'settings'){
@@ -531,7 +504,7 @@ function openDataSettings(){
 
     <div class="sheet-label" style="margin-top:14px">说明</div>
     <div class="cs-sub" style="line-height:1.8;padding:0 2px">
-      导出：把角色、聊天记录、字卡、朋友圈、信件、设置和壁纸等全部保存为一个 JSON 文件。<br>
+      导出：把角色、聊天记录、字卡、朋友圈、信件、音乐、设置和壁纸等全部保存为一个 JSON 文件。<br>
       导入：用之前导出的 JSON 覆盖当前全部数据，请先做好备份。<br>
       重置：清空全部本地数据，恢复到初始状态，操作后不可恢复。
     </div>
@@ -541,7 +514,6 @@ function openDataSettings(){
     openApp('settings');
   });
 
-  /* 导出 */
   document.getElementById('dataExport').addEventListener('click', () => {
     const payload = exportAllCiyuanData();
     const json = JSON.stringify(payload, null, 2);
@@ -592,7 +564,6 @@ function openDataSettings(){
     });
   });
 
-  /* 导入 */
   const fileInput = document.getElementById('dataImportFile');
 
   document.getElementById('dataImport').addEventListener('click', () => {
@@ -621,11 +592,10 @@ function openDataSettings(){
     reader.readAsText(f);
   });
 
-  /* 重置 */
   document.getElementById('dataReset').addEventListener('click', () => {
     const html = `
       <div class="cs-sub" style="text-align:center;margin-bottom:4px;line-height:1.7">
-        确定要重置全部数据吗？<br>所有角色、聊天记录、字卡、朋友圈、信件、设置和壁纸都会被清空，且无法恢复。
+        确定要重置全部数据吗？<br>所有角色、聊天记录、字卡、朋友圈、信件、音乐、设置和壁纸都会被清空，且无法恢复。
       </div>
       <div class="sheet-actions">
         <button class="btn-cancel" id="dataResetCancel">取消</button>
